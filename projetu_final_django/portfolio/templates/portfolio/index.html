@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="tet">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if profile %}{{ profile.full_name }} | Portofóliu Pessoál{% else %}Portofóliu Pessoál{% endif %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --bg-surface: #0f172a;
+            --bg-light: #f8fafc;
+            --card-bg: rgba(255, 255, 255, 0.92);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --accent-1: #6366f1;
+            --accent-2: #06b6d4;
+            --accent-3: #8b5cf6;
+            --gradient-main: linear-gradient(135deg, var(--accent-1), var(--accent-3), var(--accent-2));
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: transparent;
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* Latar Belakang Bergerak di Seluruh Halaman */
+        .bg-motion-layer {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            overflow: hidden;
+            background: linear-gradient(125deg, #f8fafc, #e0e7ff, #cffafe, #ede9fe, #f8fafc);
+            background-size: 320% 320%;
+            animation: pageGradientShift 16s ease-in-out infinite;
+        }
+
+        .bg-motion-layer::before {
+            content: "";
+            position: absolute;
+            inset: -28px;
+            background-image: radial-gradient(rgba(99, 102, 241, 0.16) 1.2px, transparent 1.2px);
+            background-size: 28px 28px;
+            animation: gridDrift 22s linear infinite;
+            opacity: 0.65;
+        }
+
+        .bg-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.34;
+        }
+
+        .bg-blob-a {
+            width: 390px;
+            height: 390px;
+            background: #6366f1;
+            top: 8%;
+            left: -90px;
+            animation: blobMoveA 14s ease-in-out infinite alternate;
+        }
+
+        .bg-blob-b {
+            width: 350px;
+            height: 350px;
+            background: #06b6d4;
+            top: 48%;
+            right: -80px;
+            animation: blobMoveB 18s ease-in-out infinite alternate;
+        }
+
+        @keyframes pageGradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes gridDrift {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(28px, 28px); }
+        }
+
+        @keyframes blobMoveA {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(70px, 50px) scale(1.14); }
+        }
+
+        @keyframes blobMoveB {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(-65px, -55px) scale(1.12); }
+        }
+
+        /* Navbar Glassmorphism */
+        .navbar-glass {
+            background: rgba(9, 13, 22, 0.8);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .navbar-glass .nav-link {
+            color: rgba(255, 255, 255, 0.82);
+            font-weight: 500;
+            font-size: 0.92rem;
+            position: relative;
+            transition: color 0.25s ease;
+        }
+
+        .navbar-glass .nav-link:hover,
+        .navbar-glass .nav-link.active {
+            color: #ffffff;
+        }
+
+        .navbar-glass .nav-link::after {
+            content: "";
+            position: absolute;
+            left: 0.5rem;
+            right: 0.5rem;
+            bottom: 0.15rem;
+            height: 2px;
+            background: var(--gradient-main);
+            transform: scaleX(0);
+            transform-origin: center;
+            transition: transform 0.28s ease;
+            border-radius: 999px;
+        }
+
+        .navbar-glass .nav-link:hover::after {
+            transform: scaleX(1);
+        }
+
+        /* Hero Modern dengan Background Bergerak */
+        .hero-modern {
+            position: relative;
+            min-height: 88vh;
+            display: flex;
+            align-items: center;
+            background: linear-gradient(130deg, #090d16, #111b33, #0b2438, #171336, #090d16);
+            background-size: 300% 300%;
+            animation: heroGradientFlow 14s ease-in-out infinite;
+            color: #ffffff;
+            padding: 110px 0 80px;
+            overflow: hidden;
+        }
+
+        @keyframes heroGradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(75px);
+            opacity: 0.48;
+            pointer-events: none;
+            animation: floatOrb 10s ease-in-out infinite alternate;
+        }
+
+        .orb-1 {
+            width: 350px;
+            height: 350px;
+            background: var(--accent-1);
+            top: -80px;
+            left: -80px;
+        }
+
+        .orb-2 {
+            width: 310px;
+            height: 310px;
+            background: var(--accent-2);
+            bottom: -70px;
+            right: -60px;
+            animation-delay: -3s;
+        }
+
+        .orb-3 {
+            width: 240px;
+            height: 240px;
+            background: var(--accent-3);
+            top: 35%;
+            left: 55%;
+            opacity: 0.28;
+            animation: floatOrbCenter 13s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(36px, -28px) scale(1.1); }
+        }
+
+        @keyframes floatOrbCenter {
+            0% { transform: translate(-20px, 10px) scale(0.95); }
+            100% { transform: translate(25px, -25px) scale(1.08); }
+        }
+
+        .gradient-text {
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .avatar-ring {
+            position: relative;
+            display: inline-block;
+            padding: 5px;
+            border-radius: 50%;
+            background: var(--gradient-main);
+            box-shadow: 0 20px 45px rgba(99, 102, 241, 0.35);
+            animation: gentleBob 4.5s ease-in-out infinite;
+        }
+
+        .avatar-img {
+            width: 175px;
+            height: 175px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid var(--bg-dark);
+            display: block;
+        }
+
+        @keyframes gentleBob {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .btn-gradient {
+            background: var(--gradient-main);
+            border: none;
+            color: #fff;
+            font-weight: 600;
+            padding: 0.78rem 1.75rem;
+            border-radius: 999px;
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.35);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+        }
+
+        .btn-gradient:hover {
+            color: #fff;
+            transform: translateY(-3px);
+            box-shadow: 0 16px 32px rgba(99, 102, 241, 0.48);
+            filter: brightness(1.05);
+        }
+
+        .btn-outline-glow {
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #f8fafc;
+            border-radius: 999px;
+            padding: 0.78rem 1.5rem;
+            font-weight: 500;
+            transition: all 0.25s ease;
+        }
+
+        .btn-outline-glow:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px);
+        }
+
+        /* Sections & Cards */
+        section {
+            padding: 84px 0;
+            position: relative;
+        }
+
+        .section-tinted {
+            background: rgba(241, 245, 249, 0.55);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+
+        .section-tag {
+            display: inline-block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--accent-1);
+            background: rgba(99, 102, 241, 0.12);
+            padding: 0.35rem 0.85rem;
+            border-radius: 999px;
+            margin-bottom: 0.75rem;
+        }
+
+        .section-title {
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 2.5rem;
+        }
+
+        .modern-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(15, 23, 42, 0.06);
+            border-radius: 20px;
+            box-shadow: 0 8px 28px rgba(15, 23, 42, 0.05);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+            overflow: hidden;
+        }
+
+        .modern-card:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 20px 42px rgba(99, 102, 241, 0.14);
+            border-color: rgba(99, 102, 241, 0.28);
+        }
+
+        .project-img {
+            height: 210px;
+            width: 100%;
+            object-fit: cover;
+            transition: transform 0.45s ease;
+        }
+
+        .modern-card:hover .project-img {
+            transform: scale(1.05);
+        }
+
+        .skill-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            color: var(--text-main);
+            padding: 0.6rem 1.15rem;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+            transition: all 0.25s ease;
+        }
+
+        .skill-pill:hover {
+            background: var(--gradient-main);
+            color: #ffffff;
+            border-color: transparent;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 10px 22px rgba(99, 102, 241, 0.28);
+        }
+
+        .skill-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-2);
+        }
+
+        .skill-pill:hover .skill-dot {
+            background: #ffffff;
+        }
+
+        /* Form Estetis */
+        .form-control {
+            border-radius: 12px;
+            padding: 0.72rem 1rem;
+            border: 1px solid #cbd5e1;
+            background-color: rgba(255, 255, 255, 0.95);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--accent-1);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.14);
+        }
+
+        /* Scroll Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        footer {
+            background: var(--bg-dark);
+            color: rgba(255, 255, 255, 0.72);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-motion-layer" aria-hidden="true">
+    <div class="bg-blob bg-blob-a"></div>
+    <div class="bg-blob bg-blob-b"></div>
+</div>
+
+<nav class="navbar navbar-expand-lg navbar-dark navbar-glass fixed-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="#home">
+            <span class="gradient-text">{% if profile %}{{ profile.full_name }}{% else %}Portofóliu{% endif %}</span>
+        </a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-label="Troka menu navigasaun">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+                <li class="nav-item"><a class="nav-link" href="#home">Inísiu</a></li>
+                <li class="nav-item"><a class="nav-link" href="#about">Kona-ba Ha'u</a></li>
+                <li class="nav-item"><a class="nav-link" href="#education">Edukasaun</a></li>
+                <li class="nav-item"><a class="nav-link" href="#skills">Abilidade</a></li>
+                <li class="nav-item"><a class="nav-link" href="#projects">Projetu</a></li>
+                {% if experiences %}<li class="nav-item"><a class="nav-link" href="#experience">Esperiensia</a></li>{% endif %}
+                <li class="nav-item"><a class="nav-link" href="#contact">Kontaktu</a></li>
+                <li class="nav-item mt-2 mt-lg-0 ms-lg-2">
+                    <a class="btn btn-sm btn-outline-glow py-1 px-3" href="/admin/">Painél Admin</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<header id="home" class="hero-modern">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="container position-relative text-center">
+        {% if profile and profile.photo %}
+            <div class="avatar-ring mb-4">
+                <img src="{{ profile.photo.url }}" alt="Foto perfil {{ profile.full_name }}" class="avatar-img">
+            </div>
+        {% endif %}
+        <p class="text-uppercase small fw-bold mb-2" style="letter-spacing: 0.14em; color: #93c5fd;">
+            Benvindu mai iha ha'u-nia Portofóliu Pessoál
+        </p>
+        <h1 class="display-4 mb-2" style="font-weight: 800; letter-spacing: -0.025em;">
+            {% if profile %}{{ profile.full_name }}{% else %}Naran Kompletu{% endif %}
+        </h1>
+        <h2 class="h4 fw-semibold mb-3">
+            <span class="gradient-text">{% if profile %}{{ profile.headline }}{% else %}Desenvolvedór Web &amp; Estudante TI{% endif %}</span>
+        </h2>
+        <p class="mx-auto mb-4" style="max-width: 660px; color: rgba(255, 255, 255, 0.78); font-size: 1.05rem; line-height: 1.7;">
+            {% if profile %}{{ profile.short_intro }}{% else %}Introdusaun badak kona-ba ha'u-nia identidade, abilidade téknika, no projetu sira ne'ebé ha'u dezenvolve ona.{% endif %}
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a href="#contact" class="btn btn-gradient">Kontaktu Ha'u</a>
+            <a href="#projects" class="btn btn-outline-glow">Haree Projetu</a>
+        </div>
+    </div>
+</header>
+
+<section id="about">
+    <div class="container">
+        <div class="reveal">
+            <span class="section-tag">Perfil Pessoál</span>
+            <h2 class="section-title">Kona-ba Ha'u</h2>
+        </div>
+        {% if profile %}
+            <div class="row g-4 align-items-start">
+                <div class="col-lg-7 reveal">
+                    <div class="modern-card p-4 p-md-5">
+                        <h4 class="fw-bold mb-3">Biografia</h4>
+                        <p class="text-secondary mb-4" style="line-height: 1.75;">{{ profile.bio|linebreaksbr }}</p>
+                        <h4 class="fw-bold mb-3">Deskrisaun Kona-ba An Rasik</h4>
+                        <p class="text-secondary mb-0" style="line-height: 1.75;">{{ profile.about_description|linebreaksbr }}</p>
+                    </div>
+                </div>
+                <div class="col-lg-5 reveal">
+                    <div class="modern-card p-4 p-md-5">
+                        <h4 class="fw-bold mb-4">Informasaun Identidade</h4>
+                        <div class="d-flex flex-column gap-3">
+                            {% if profile.birth_date %}
+                                <div>
+                                    <div class="small text-muted fw-semibold">Data Moris</div>
+                                    <div class="fw-semibold">{{ profile.birth_date }}</div>
+                                </div>
+                            {% endif %}
+                            {% if profile.birth_place %}
+                                <div>
+                                    <div class="small text-muted fw-semibold">Fatin Moris</div>
+                                    <div class="fw-semibold">{{ profile.birth_place }}</div>
+                                </div>
+                            {% endif %}
+                            <div>
+                                <div class="small text-muted fw-semibold">Email</div>
+                                <div class="fw-semibold">{{ profile.email }}</div>
+                            </div>
+                            {% if profile.phone %}
+                                <div>
+                                    <div class="small text-muted fw-semibold">Telefone</div>
+                                    <div class="fw-semibold">{{ profile.phone }}</div>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="modern-card p-4 text-muted reveal">
+                Dadus perfil seidauk iha. Favor aumenta dadus <strong>Profile</strong> liuhusi Painél Admin.
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<section id="education" class="section-tinted">
+    <div class="container">
+        <div class="reveal">
+            <span class="section-tag">Istória Akadémika</span>
+            <h2 class="section-title">Edukasaun</h2>
+        </div>
+        <div class="row g-4">
+            {% for edu in educations %}
+                <div class="col-md-6 reveal">
+                    <div class="modern-card h-100 p-4">
+                        <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-3">
+                            {{ edu.start_year }} - {{ edu.end_year|default:"Atual" }}
+                        </span>
+                        <h5 class="fw-bold mb-1">{{ edu.level }}</h5>
+                        <p class="text-secondary mb-0"><strong>Instituisaun:</strong> {{ edu.institution }}</p>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12 reveal">
+                    <div class="modern-card p-4 text-muted">Seidauk iha dadus edukasaun.</div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section id="skills">
+    <div class="container">
+        <div class="reveal">
+            <span class="section-tag">Kapazidade Téknika</span>
+            <h2 class="section-title">Abilidade (Skills)</h2>
+        </div>
+        <div class="d-flex flex-wrap gap-3 reveal">
+            {% for skill in skills %}
+                <div class="skill-pill">
+                    <span class="skill-dot"></span>
+                    <span>{{ skill.name }}</span>
+                    {% if skill.level %}<small class="opacity-75">• {{ skill.level }}</small>{% endif %}
+                </div>
+            {% empty %}
+                <div class="modern-card p-4 text-muted w-100">Seidauk iha dadus abilidade.</div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section id="projects" class="section-tinted">
+    <div class="container">
+        <div class="reveal">
+            <span class="section-tag">Portfóliu Karya</span>
+            <h2 class="section-title">Projetu Sira</h2>
+        </div>
+        <div class="row g-4">
+            {% for project in projects %}
+                <div class="col-md-6 col-lg-4 reveal">
+                    <div class="modern-card h-100 d-flex flex-column">
+                        {% if project.image %}
+                            <div class="overflow-hidden">
+                                <img src="{{ project.image.url }}" class="project-img" alt="Imajen projetu {{ project.title }}">
+                            </div>
+                        {% endif %}
+                        <div class="p-4 d-flex flex-column flex-grow-1">
+                            <h5 class="fw-bold mb-2">{{ project.title }}</h5>
+                            <p class="text-secondary small mb-3" style="line-height: 1.65;">{{ project.description }}</p>
+                            <div class="mb-3">
+                                <span class="small fw-semibold text-dark">Teknolojia:</span>
+                                <span class="small text-muted">{{ project.technologies }}</span>
+                            </div>
+                            {% if project.project_url %}
+                                <a href="{{ project.project_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary rounded-pill mt-auto align-self-start px-3">
+                                    Haree Projetu →
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12 reveal">
+                    <div class="modern-card p-4 text-muted">Seidauk iha dadus projetu.</div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% if experiences %}
+<section id="experience">
+    <div class="container">
+        <div class="reveal">
+            <span class="section-tag">Trajetória Servisu</span>
+            <h2 class="section-title">Esperiensia Servisu</h2>
+        </div>
+        <div class="row g-4">
+            {% for exp in experiences %}
+                <div class="col-md-6 reveal">
+                    <div class="modern-card h-100 p-4">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                            <h5 class="fw-bold mb-0">{{ exp.role }}</h5>
+                            <span class="badge bg-info-subtle text-dark rounded-pill px-3 py-2">
+                                {{ exp.start_date }} - {{ exp.end_date|default:"Atual" }}
+                            </span>
+                        </div>
+                        <p class="fw-semibold text-primary mb-2">{{ exp.organization }}</p>
+                        {% if exp.description %}
+                            <p class="text-secondary mb-0" style="line-height: 1.65;">{{ exp.description }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section id="contact" class="section-tinted">
+    <div class="container" style="max-width: 720px;">
+        <div class="reveal">
+            <span class="section-tag">Manda Mensajen</span>
+            <h2 class="section-title">Kontaktu</h2>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show rounded-4 shadow-sm" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Taka"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post" class="modern-card p-4 p-md-5 reveal">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="id_sender_name" class="form-label fw-semibold">Naran Visitante</label>
+                <input id="id_sender_name" type="text" name="sender_name" class="form-control" placeholder="Hakerek ita-nia naran kompletu" required>
+            </div>
+            <div class="mb-3">
+                <label for="id_sender_email" class="form-label fw-semibold">Email Visitante</label>
+                <input id="id_sender_email" type="email" name="sender_email" class="form-control" placeholder="ezemplu@email.com" required>
+            </div>
+            <div class="mb-3">
+                <label for="id_subject" class="form-label fw-semibold">Assuntu</label>
+                <input id="id_subject" type="text" name="subject" class="form-control" placeholder="Assuntu mensajen nian" required>
+            </div>
+            <div class="mb-4">
+                <label for="id_message" class="form-label fw-semibold">Mensajen</label>
+                <textarea id="id_message" name="message" rows="4" class="form-control" placeholder="Hakerek ita-nia mensajen iha ne'e..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-gradient">Haruka Mensajen</button>
+        </form>
+    </div>
+</section>
+
+<footer class="text-center py-4">
+    <div class="container">
+        <small>&copy; {% now "Y" %} {% if profile %}{{ profile.full_name }}{% else %}Portofóliu Pessoál{% endif %}. Kria ho Django &amp; MySQL.</small>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const reveals = document.querySelectorAll(".reveal");
+
+        function revealElement(el) {
+            el.classList.add("is-visible");
+        }
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        revealElement(entry.target);
+                        observer.unobserve(entry.target);
+                    }
+                });
+            },
+            { threshold: 0.05 }
+        );
+
+        reveals.forEach((el) => observer.observe(el));
+
+        document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+            anchor.addEventListener("click", function () {
+                const targetId = this.getAttribute("href");
+                if (targetId && targetId.length > 1) {
+                    const targetSection = document.querySelector(targetId);
+                    if (targetSection) {
+                        targetSection.querySelectorAll(".reveal").forEach(revealElement);
+                    }
+                }
+            });
+        });
+
+        window.addEventListener("scroll", function () {
+            reveals.forEach((el) => {
+                const rect = el.getBoundingClientRect();
+                if (rect.top < window.innerHeight * 0.95) {
+                    revealElement(el);
+                }
+            });
+        }, { passive: true });
+    });
+</script>
+</body>
+</html> 
